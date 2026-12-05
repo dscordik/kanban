@@ -21,13 +21,21 @@ export const BoardPage: React.FC = () => {
     const navigate = useNavigate();
     const {user} = useAuth();
     const {board, isOwner, canEdit, isLoading, isNotFound, error} = useBoardRole(id);
-    const {status} = useBoardWebsocket(id)
+    const {status, kicked} = useBoardWebsocket(id ? Number(id) : null, user?.id)
 
 
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isMembersOpen, setIsMembersOpen] = useState(false);
 
+    if (kicked) {
+        return (
+            <div className="board-page__not-found">
+                <h2>Вас удалили с доски</h2>
+                <Link to={BOARDS_PATH} className="board-page__link">К моим доскам</Link>
+            </div>
+        );
+    }
     if (isLoading) {
         return <Spinner text="Загрузка доски..."/>;
     }

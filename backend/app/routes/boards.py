@@ -75,6 +75,7 @@ def delete_board(board_id:int, user:User = Depends(get_current_user), member:Boa
     members = db.query(BoardMember).filter(BoardMember.board_id == board_id).all()
     notify_user_ids = [m.user_id for m in members]
     record_event(
+        db=db,
         event_type='board.deleted',
         board_id=board_id,
         actor_id=user.id,

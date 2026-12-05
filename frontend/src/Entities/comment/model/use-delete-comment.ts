@@ -1,6 +1,7 @@
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {deleteComment} from "../api/comment-api.ts";
 import {commentKeys} from "./query-keys.ts";
+import {activityKeys} from "../../activity/model/query-keys.ts";
 
 
 export function useDeleteComment(cardId:number) {
@@ -8,6 +9,9 @@ export function useDeleteComment(cardId:number) {
 
     return useMutation({
         mutationFn:(commentId:number) => deleteComment(commentId),
-        onSuccess:() => queryClient.invalidateQueries({queryKey:commentKeys.forCard(cardId)})
+        onSuccess:async () => {
+            await queryClient.invalidateQueries({queryKey:commentKeys.forCard(cardId)})
+            await queryClient.invalidateQueries({queryKey:activityKeys.all})
+        }
     })
 }

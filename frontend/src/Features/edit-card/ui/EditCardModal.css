@@ -109,6 +109,46 @@
     margin-left: auto;
 }
 
+/* Вкладки: комментарии и активность */
+.edit-card__tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.tabs {
+    display: flex;
+    align-self: flex-start;
+    gap: 4px;
+    padding: 4px;
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+}
+
+.tabs__tab {
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tabs__tab:hover {
+    color: var(--color-heading);
+}
+
+.tabs__tab--active {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-heading);
+}
+
+.tabs__panel {
+    min-width: 0;
+}
+
 @media (max-width: 520px) {
     .edit-card__row {
         grid-template-columns: 1fr;

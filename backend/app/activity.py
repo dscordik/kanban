@@ -46,20 +46,18 @@ def record_event(
         'notify_user_ids':notify_user_ids or []
     })
 
-@event.listens_for(Session,'after_commit')
-def _dispatch_events_on_commit(session:Session):
+@event.listens_for(Session, 'after_commit')
+def _dispatch_events_on_commit(session: Session):
     pending_events = session.info.pop('pending_events', [])
-    if not pending_events:
-        return
     for event_data in pending_events:
         try:
             anyio.from_thread.run(
                 _async_broadcast_dispatcher,
-                board_id=event_data['board_id'],
-                message=event_data['message'],
-                notify_user_ids=event_data['notify_user_ids']
+                event_data['board_id'],
+                event_data['message'],
+                event_data['notify_user_ids'],
             )
-        except RuntimeError:
+        except Exception:
             pass
 
 @event.listens_for(Session, 'after_rollback')

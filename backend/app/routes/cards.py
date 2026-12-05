@@ -32,6 +32,7 @@ def create_card(column_id:int, data:CardCreate, member_and_column:tuple[BoardMem
     db.add(card)
     db.flush()
     record_event(
+        db=db,
         event_type='card.created',
         board_id=column.board_id,
         actor_id=member.user_id,
@@ -106,6 +107,7 @@ def update_card(card_id:int, data:CardUpdate, member_and_card:tuple[BoardMember,
             }
     if changes:
         record_event(
+            db=db,
             event_type='card.updated',
             board_id=card.board_id,
             actor_id=member.user_id,
@@ -122,6 +124,7 @@ def delete_card(card_id:int, member_and_card:tuple[BoardMember, Card] = Depends(
     card_title = card.title
     column_title = card.column.title
     record_event(
+        db=db,
         event_type='card.deleted',
         board_id=card.board_id,
         actor_id=member.user_id,
@@ -162,6 +165,7 @@ def move_card(card_id: int, body: MoveCard, member_and_card: tuple[BoardMember, 
     card.column_id = body.column_id
     column_changed = old_column_id != body.column_id
     record_event(
+        db=db,
         event_type='card.moved',
         board_id=card.board_id,
         actor_id=member.user_id,

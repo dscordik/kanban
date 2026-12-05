@@ -34,6 +34,7 @@ import {getColumnDndId, parseDndId} from "../../../../Entities/board/lib/dnd-uti
 import {useMoveCard} from "../../../../Entities/board/model/use-move-card.ts";
 import {useMoveColumn} from "../../../../Entities/board/model/use-move-column.ts";
 import {CardContent} from "../CardItem/CardItem.tsx";
+import {setBoardDragging} from "../../../../Shared/lib/ws-manager.ts";
 
 interface BoardProps {
     boardId: number
@@ -130,6 +131,7 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
     }
 
     const finishDrag = () => {
+        setBoardDragging(false)
         setActiveId(null)
         setOverColumnId(null)
         justDraggedRef.current = true
@@ -139,6 +141,7 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
     }
 
     const handleDragStart = (event: DragStartEvent) => {
+        setBoardDragging(true)
         setMoveError(null)
         setLocalColumns(content.columns)
         setActiveId(String(event.active.id))

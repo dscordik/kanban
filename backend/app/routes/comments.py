@@ -39,6 +39,7 @@ def create_comment(card_id:int, data:CommentCreate, user:User = Depends(get_curr
     db.add(comment)
     db.flush()
     record_event(
+        db=db,
         event_type='comment.added',
         board_id=card.board_id,
         actor_id=user.id,
@@ -62,6 +63,7 @@ def edit_comment(comment_id:int, data:CommentUpdate, user:User = Depends(get_cur
         comment.text = new_text
         comment.updated_at = func.now()
         record_event(
+            db=db,
             event_type='comment.edited',
             board_id=member.board_id,
             actor_id=user.id,
@@ -80,6 +82,7 @@ def delete_comment(comment_id:int, user:User = Depends(get_current_user), member
     if not (is_author or is_owner):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Можно удалять только свои комментарии')
     record_event(
+        db=db,
         event_type='comment.deleted',
         board_id=member.board_id,
         actor_id=user.id,

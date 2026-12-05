@@ -2,6 +2,7 @@ from fastapi import WebSocket
 from starlette.websockets import WebSocketDisconnect
 from app.database import SessionLocal
 from app.models import BoardMember
+import anyio
 
 class ConnectionManager:
     active_connections:dict[int, set[tuple[WebSocket, int]]]
@@ -25,20 +26,23 @@ class ConnectionManager:
         if not connections:
             del self.active_connections[board_id]
 
-    async def broadcast(self, board_id:int, message:dict, notify_user_ids:list[int]):
+    def _member_ids(self, board_id: int) -> set[int]:
         with SessionLocal() as db:
-            user = db.with_entities(BoardMember.user_id).filter(BoardMember.board_id == board_id).filter(BoardMember.role.in_(['viewer', 'editor', 'owner'])).scalars().all()
-            allowed_user_ids = set(user) | set(notify_user_ids)
-            if board_id not in self.active_connections:
-                return
-            connections = self.active_connections[board_id]
-            for item in list(connections):
-                item_ws, item_user_id = item
-                try:
-                    if item_user_id in allowed_user_ids:
-                        await item_ws.send_json(message)
-                except (WebSocketDisconnect, Exception):
-                    self.disconnect(board_id, item_ws)
+            rows = db.query(BoardMember.user_id).filter(BoardMember.board_id == board_id).all()
+            return {row[0] for row in rows}
+
+    async def broadcast(self, board_id: int, message: dict, notify_user_ids: list[int]):
+        if board_id not in self.active_connections:
+            return
+        member_ids = await anyio.to_thread.run_sync(self._member_ids, board_id)
+        allowed_user_ids = member_ids | set(notify_user_ids)
+        for item_ws, item_user_id in list(self.active_connections.get(board_id, ())):
+            if item_user_id not in allowed_user_ids:
+                continue
+            try:
+                await item_ws.send_json(message)
+            except Exception:
+                self.disconnect(board_id, item_ws)
 
     async def disconnect_user(self, board_id:int, user_id:int):
         if board_id not in self.active_connections:

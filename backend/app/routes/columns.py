@@ -27,6 +27,7 @@ def create_column(board_id:int,data:ColumnCreate, member:BoardMember = Depends(r
     db.add(column)
     db.flush()
     record_event(
+        db=db,
         event_type='column.created',
         board_id=board_id,
         actor_id=member.user_id,
@@ -44,6 +45,7 @@ def rename_column(column_id:int,data:ColumnUpdate, member_and_column:tuple[Board
     if 'title' in data.model_fields_set and old_title != data.title:
         column.title = data.title
         record_event(
+            db=db,
             event_type='column.renamed',
             board_id=column.board_id,
             actor_id=member.user_id,
@@ -62,6 +64,7 @@ def delete_column(column_id:int, member_and_column:tuple[BoardMember, Column] = 
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Колонка не пуста. Сначала перенесите или удалите карточки')
     else:
         record_event(
+            db=db,
             event_type='column.deleted',
             board_id=column.board_id,
             actor_id=member.user_id,
@@ -95,6 +98,7 @@ def move_column(column_id: int, body: MoveColumn, member_and_column: tuple[Board
     columns = db.query(Column).filter(Column.board_id == column.board_id, Column.id != column.id).order_by(Column.position, Column.id).all()
     column.position = calculate_new_position(db, columns, after, before)
     record_event(
+        db=db,
         event_type='column.moved',
         board_id=column.board_id,
         actor_id=member.user_id,

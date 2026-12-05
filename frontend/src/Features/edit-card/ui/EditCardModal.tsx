@@ -162,13 +162,17 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({isOpen, card, membe
 
                 {error && <div className="edit-card__error">{getErrorMessage(error)}</div>}
 
-                <div>
-                    <div>
-                        <Button variant={activeTab === 'comment' ? 'primary' : 'secondary'} onClick={() => setActiveTab('comment')}>Комментарии</Button>
-                        <Button variant={activeTab === 'activity' ? 'primary' : 'secondary'} onClick={() => setActiveTab('activity')}>Активность</Button>
+                <div className="edit-card__tabs">
+                    <div className="tabs" role="tablist">
+                        <button type="button" role="tab" aria-selected={activeTab === 'comment'} className={`tabs__tab${activeTab === 'comment' ? ' tabs__tab--active' : ''}`} onClick={() => setActiveTab('comment')}>
+                            Комментарии
+                        </button>
+                        <button type="button" role="tab" aria-selected={activeTab === 'activity'} className={`tabs__tab${activeTab === 'activity' ? ' tabs__tab--active' : ''}`} onClick={() => setActiveTab('activity')}>
+                            Активность
+                        </button>
                     </div>
-                    <div>
-                        {activeTab === 'comment' ? <CommentList cardId={card.id}/> : <ActivityFeed boardId={board_id}/>}
+                    <div className="tabs__panel" role="tabpanel">
+                        {activeTab === 'comment' ? <CommentList cardId={card.id} canWrite={canEdit}/> : <ActivityFeed boardId={board_id}/>}
                     </div>
                 </div>
 

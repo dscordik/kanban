@@ -25,6 +25,7 @@ class Board(Base):
     members:Mapped[list['BoardMember']] = relationship('BoardMember', cascade='all, delete-orphan', back_populates='board')
     columns:Mapped[list['Column']] = relationship('Column', cascade='all, delete-orphan', back_populates='board', order_by='Column.position')
     labels:Mapped[list['Label']] = relationship('Label', cascade='all, delete-orphan')
+    activities:Mapped[list['Activity']] = relationship('Activity', cascade='all, delete-orphan')
 
 class BoardMember(Base):
     __tablename__ = 'board_members'

@@ -15,22 +15,34 @@ export const CommentForm:React.FC<CommentFormProps> = ({cardId}) => {
 
     async function handleSubmit(e:React.FormEvent) {
         e.preventDefault()
+        if (text.trim() === '') {
+            return
+        }
+        setError(null)
         try {
-            if (text.trim() === '') {
-                return
-            }
             await mutateAsync({text:text.trim()})
             setText('')
-        } catch (e) {
-            setError(getErrorMessage(e))
+        } catch (err) {
+            setError(getErrorMessage(err))
         }
     }
 
     return(
-        <form onSubmit={handleSubmit}>
-            <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder='Напишите комментарий'></textarea>
-            <Button disabled={text.trim() === '' || isPending === true}>Отправить</Button>
-            {error && <span>{error}</span>}
+        <form className="comment-form" onSubmit={handleSubmit}>
+            <textarea
+                className="comment-form__input"
+                value={text}
+                maxLength={2000}
+                rows={3}
+                onChange={(e) => setText(e.target.value)}
+                placeholder='Напишите комментарий'
+            />
+            <div className="comment-form__footer">
+                {error && <span className="comment-form__error">{error}</span>}
+                <Button size="sm" type="submit" disabled={text.trim() === '' || isPending}>
+                    {isPending ? 'Отправка...' : 'Отправить'}
+                </Button>
+            </div>
         </form>
     )
 }

@@ -19,6 +19,7 @@ def create_label(board_id:int, data:LabelCreate, member:BoardMember = Depends(re
     db.add(label)
     db.flush()
     record_event(
+        db=db,
         event_type='label.changed',
         board_id=board_id,
         actor_id=member.user_id,
@@ -41,6 +42,7 @@ def update_label(label_id:int, data:LabelUpdate, member_and_label:tuple[BoardMem
         changed = True
     if changed:
         record_event(
+            db=db,
             event_type='label.changed',
             board_id=label.board_id,
             actor_id=member.user_id,
@@ -55,6 +57,7 @@ def update_label(label_id:int, data:LabelUpdate, member_and_label:tuple[BoardMem
 def delete_label(label_id:int, member_and_label:tuple[BoardMember, Label] = Depends(require_label_role('editor')), db:Session = Depends(get_db)):
     member,label = member_and_label
     record_event(
+        db=db,
         event_type='label.changed',
         board_id=label.board_id,
         actor_id=member.user_id,
