@@ -7,6 +7,7 @@ import type { useMembersActions } from "../../model/use-members-actions.ts";
 import type { MemberAdd } from "../../../../Entities/board-member";
 import {Select} from "../../../../Shared/ui/Select/Select.tsx";
 import './AddMemberFrom.css'
+import type {BoardRole} from "../../../../Entities/board";
 
 interface AddMemberFormProps {
     actions: ReturnType<typeof useMembersActions>;
@@ -53,7 +54,7 @@ export const AddMemberForm: React.FC<AddMemberFormProps> = ({ actions }) => {
 
                 <div className="add-member-form__field">
                     <label className="add-member-form__label">Роль</label>
-                    <Select className="add-member-form__select" value={role} onChange={(e) => setRole(e.target.value as any)}>
+                    <Select className="add-member-form__select" value={role} onChange={(e) => setRole(e.target.value as BoardRole)}>
                         {roleOptions.map((opt) => (
                             <option key={opt.value} value={opt.value}>
                                 {opt.label}

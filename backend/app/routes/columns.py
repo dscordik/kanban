@@ -3,6 +3,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from starlette import status
 from starlette.exceptions import HTTPException
+from app.activity import record_event
 from app.deps import get_db
 from app.models import BoardMember, Column, Card, Board
 from app.move_service import calculate_new_position
@@ -24,26 +25,49 @@ def create_column(board_id:int,data:ColumnCreate, member:BoardMember = Depends(r
         position=new_position
     )
     db.add(column)
+    db.flush()
+    record_event(
+        event_type='column.created',
+        board_id=board_id,
+        actor_id=member.user_id,
+        column_id=column.id,
+        data={'column_title':column.title}
+    )
     db.commit()
     db.refresh(column)
     return column
 
 @router.patch('/columns/{column_id}', response_model=ColumnOut)
 def rename_column(column_id:int,data:ColumnUpdate, member_and_column:tuple[BoardMember, Column] = Depends(require_column_role('editor')), db:Session = Depends(get_db)):
-    _ ,column = member_and_column
-    if 'title' in data.model_fields_set:
+    member, column = member_and_column
+    old_title = column.title
+    if 'title' in data.model_fields_set and old_title != data.title:
         column.title = data.title
+        record_event(
+            event_type='column.renamed',
+            board_id=column.board_id,
+            actor_id=member.user_id,
+            column_id=column_id,
+            data={'from':old_title, 'to':data.title}
+        )
     db.commit()
     db.refresh(column)
     return column
 
 @router.delete('/columns/{column_id}', status_code=status.HTTP_204_NO_CONTENT)
 def delete_column(column_id:int, member_and_column:tuple[BoardMember, Column] = Depends(require_column_role('editor')), db:Session = Depends(get_db)):
-    _,column = member_and_column
+    member, column = member_and_column
     card = db.query(Card).filter(Card.column_id == column_id).first()
     if card is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Колонка не пуста. Сначала перенесите или удалите карточки')
     else:
+        record_event(
+            event_type='column.deleted',
+            board_id=column.board_id,
+            actor_id=member.user_id,
+            column_id=column_id,
+            data={'column_title':column.title}
+        )
         db.delete(column)
         db.commit()
 
@@ -60,7 +84,7 @@ def _load_column_neighbor(db: Session, neighbor_id: int | None, column: Column) 
 
 @router.post('/columns/{column_id}/move', response_model=ColumnOut)
 def move_column(column_id: int, body: MoveColumn, member_and_column: tuple[BoardMember, Column] = Depends(require_column_role('editor')), db: Session = Depends(get_db)):
-    _, column = member_and_column
+    member, column = member_and_column
     db.query(Board).filter(Board.id == column.board_id).with_for_update().first()
 
     after = _load_column_neighbor(db, body.after_id, column)
@@ -70,6 +94,14 @@ def move_column(column_id: int, body: MoveColumn, member_and_column: tuple[Board
 
     columns = db.query(Column).filter(Column.board_id == column.board_id, Column.id != column.id).order_by(Column.position, Column.id).all()
     column.position = calculate_new_position(db, columns, after, before)
+    record_event(
+        event_type='column.moved',
+        board_id=column.board_id,
+        actor_id=member.user_id,
+        column_id=column_id,
+        data={'column_title':column.title},
+        save_history=False
+    )
     db.commit()
     db.refresh(column)
     return column

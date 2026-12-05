@@ -15,3 +15,9 @@ export interface MemberAdd{
 export interface MemberRoleUpdate{
     role:BoardRole
 }
+
+export interface AuthorOut{
+    id:number
+    first_name:string | null
+    email:string
+}

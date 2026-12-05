@@ -13,12 +13,16 @@ import {Board} from "../Board/Board.tsx";
 import {RenameBoardModal} from "../../../../Features/rename-board";
 import {DeleteBoardModal} from "../../../../Features/delete-board";
 import {MembersDialog} from "../../../../Features/manage-members";
+import {useBoardWebsocket} from "../../../../Shared/lib/ws-manager.ts";
 
 export const BoardPage: React.FC = () => {
-    const {id} = useParams();
+    const {boardId} = useParams<{boardId:string}>()
+    const id = Number(boardId)
     const navigate = useNavigate();
     const {user} = useAuth();
     const {board, isOwner, canEdit, isLoading, isNotFound, error} = useBoardRole(id);
+    const {status} = useBoardWebsocket(id)
+
 
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -46,7 +50,10 @@ export const BoardPage: React.FC = () => {
         <div className="board-page">
             <div className="board-page__header">
                 <div className="board-page__title-wrapper">
-                    <h1 className="board-page__title">{board.title}</h1>
+                    <h1 className="board-page__title">
+                        {board.title}
+                        <span className={`board-page__ws-status board-page__ws-status--${status}`}></span>
+                    </h1>
                     <RoleBadge role={board.my_role}/>
                 </div>
                 <div className="board-page__actions">

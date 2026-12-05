@@ -259,3 +259,58 @@ class ColumnWithCards(ColumnOut):
 class BoardContent(BaseModel):
     columns: list[ColumnWithCards]
     labels: list[LabelOut]
+
+class CommentCreate(BaseModel):
+    text: str = Field(min_length=1,  max_length=2000)
+
+    @field_validator('text', mode='before')
+    @classmethod
+    def strip_text(cls, v):
+        if isinstance(v, str):
+            return v.strip()
+        return v
+
+class CommentUpdate(BaseModel):
+    text: str = Field(min_length=1,  max_length=2000)
+
+    @field_validator('text', mode='before')
+    @classmethod
+    def strip_text(cls, v):
+        if isinstance(v, str):
+            return v.strip()
+        return v
+
+class AuthorOut(BaseModel):
+    id:int
+    first_name:str | None
+    email:str
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CommentOut(BaseModel):
+    id:int
+    card_id:int
+    text:str
+    created_at:datetime
+    updated_at:datetime | None
+    author: AuthorOut
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CommentList(BaseModel):
+    items:list[CommentOut]
+    has_more:bool
+
+class ActivityOut(BaseModel):
+    id:int
+    type:str
+    card_id:int | None
+    actor:AuthorOut | None
+    data:dict
+    created_at:datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class ActivityList(BaseModel):
+    items:list[ActivityOut]
+    has_more:bool

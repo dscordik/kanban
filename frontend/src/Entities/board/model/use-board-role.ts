@@ -14,6 +14,9 @@ export function useBoardRole(boardId: number | string | undefined) {
     })
     const isNotFound = !isValid || (axios.isAxiosError(error) && error.response?.status === 404)
 
+    // ДОБАВЬ ЭТО:
+    console.log('useBoardRole:', { id, isValid, data, error, isNotFound })
+
     return {
         board: data,
         role: data?.my_role,

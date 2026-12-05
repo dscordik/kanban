@@ -72,3 +72,30 @@
     color: var(--color-primary-hover);
     text-decoration: underline;
 }
+
+.board-page__ws-status {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.board-page__ws-status--connected {
+    background-color: #22c55e; /* зелёный */
+}
+
+.board-page__ws-status--connecting {
+    background-color: #eab308; /* жёлтый */
+    animation: pulse 1.5s infinite;
+}
+
+.board-page__ws-status--disconnected {
+    background-color: #ef4444; /* красный */
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}

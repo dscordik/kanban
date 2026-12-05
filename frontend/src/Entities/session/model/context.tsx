@@ -1,21 +1,13 @@
 import * as React from 'react'
-import {useState, createContext, useContext, type ReactNode, useEffect} from "react";
+import {useState, type ReactNode, useEffect} from "react";
 import type {User} from "./types";
 import {login as loginReq, register as regReq, getMe} from "../api/session-api";
 import {getToken, setToken, removeToken} from "../../../Shared/lib/token-storage";
+import { AuthContext } from './auth-context';
 
-interface AuthContextType{
-    user:User | null,
-    isLoading:boolean,
-    login:(email:string, password:string) => Promise<void>,
-    register:(email:string, password:string, firstName?:string) => Promise<void>,
-    logout: () => void
-}
 interface ProviderProps{
     children:ReactNode
 }
-
-const AuthContext = createContext<AuthContextType | null>(null)
 
 export const AuthProvider:React.FC<ProviderProps> = ({children}:ProviderProps) => {
     const [user,setUser] = useState<User | null>(null)
@@ -57,12 +49,4 @@ export const AuthProvider:React.FC<ProviderProps> = ({children}:ProviderProps) =
             {children}
         </AuthContext.Provider>
     )
-}
-
-export const useAuth = () => {
-    const context = useContext(AuthContext)
-    if (!context) {
-        throw new Error('useAuth может быть использован с AuthProvider')
-    }
-    return context
 }

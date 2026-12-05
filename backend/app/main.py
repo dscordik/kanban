@@ -8,6 +8,9 @@ from app.routes.contents import router as contents_router
 from app.routes.columns import router as columns_router
 from app.routes.cards import router as cards_router
 from app.routes.labels import router as labels_router
+from app.routes.comments import router as comments_router
+from app.routes.ws import router as ws_router
+from app.routes.activity import router as activity_router
 
 app = FastAPI()
 
@@ -27,6 +30,9 @@ app.include_router(contents_router, prefix='/api')
 app.include_router(columns_router, prefix='/api')
 app.include_router(cards_router, prefix='/api')
 app.include_router(labels_router, prefix='/api')
+app.include_router(comments_router, prefix='/api')
+app.include_router(ws_router, prefix='/api')
+app.include_router(activity_router, prefix='/api')
 
 @app.get('/api/health')
 def health():

@@ -10,6 +10,8 @@ import {Modal} from "../../../Shared/ui/Modal/Modal";
 import {Select} from "../../../Shared/ui/Select/Select";
 import "./EditCardModal.css";
 import type {CardUpdate} from "../../../Entities/board/model/types.ts";
+import {CommentList} from "../../comments/ui/CommentList.tsx";
+import {ActivityFeed} from "../../activity-feed/ui/ActivityFeed.tsx";
 
 interface EditCardModalProps {
     isOpen: boolean
@@ -23,16 +25,17 @@ interface EditCardModalProps {
     onClose: () => void
     onSave: (data: CardUpdate) => void
     onDelete: () => void
+    board_id:number
 }
 
-export const EditCardModal: React.FC<EditCardModalProps> = ({isOpen, card, members, labels, canEdit, isPending, isDeleting, error, onClose, onSave, onDelete}) => {
-
+export const EditCardModal: React.FC<EditCardModalProps> = ({isOpen, card, members, labels, canEdit, isPending, isDeleting, error, onClose, onSave, onDelete, board_id}) => {
     const [title, setTitle] = useState(card.title)
     const [description, setDescription] = useState(card.description ?? '')
     const [assigneeId, setAssigneeId] = useState<number | null>(card.assignee_id)
     const [dueDate, setDueDate] = useState(card.due_date ?? '')
     const [labelIds, setLabelIds] = useState<number[]>(card.labels.map((label) => label.id))
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+    const [activeTab, setActiveTab] = useState<'comment' | 'activity'>('comment')
 
     const changes: CardUpdate = {}
     if (title.trim() !== card.title) {
@@ -158,6 +161,16 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({isOpen, card, membe
                 </div>
 
                 {error && <div className="edit-card__error">{getErrorMessage(error)}</div>}
+
+                <div>
+                    <div>
+                        <Button variant={activeTab === 'comment' ? 'primary' : 'secondary'} onClick={() => setActiveTab('comment')}>Комментарии</Button>
+                        <Button variant={activeTab === 'activity' ? 'primary' : 'secondary'} onClick={() => setActiveTab('activity')}>Активность</Button>
+                    </div>
+                    <div>
+                        {activeTab === 'comment' ? <CommentList cardId={card.id}/> : <ActivityFeed boardId={board_id}/>}
+                    </div>
+                </div>
 
                 <div className="edit-card__actions">
                     {canEdit && (

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Response, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session, aliased
 from starlette import status
+from app.activity import record_event
 from app.deps import get_db, get_current_user
 from app.models import Board, BoardMember, User
 from app.permissions import require_board_role
@@ -67,10 +68,19 @@ def update_board(board_id:int, board_data: BoardUpdate, member:BoardMember = Dep
     return board_out(board, member.role)
 
 @router.delete('/boards/{board_id}', status_code=status.HTTP_204_NO_CONTENT)
-def delete_board(board_id:int, member:BoardMember = Depends(require_board_role('owner')), db:Session = Depends(get_db)):
+def delete_board(board_id:int, user:User = Depends(get_current_user), member:BoardMember = Depends(require_board_role('owner')), db:Session = Depends(get_db)):
     board = db.query(Board).filter(Board.id == board_id).first()
     if board is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Доска не найдена')
+    members = db.query(BoardMember).filter(BoardMember.board_id == board_id).all()
+    notify_user_ids = [m.user_id for m in members]
+    record_event(
+        event_type='board.deleted',
+        board_id=board_id,
+        actor_id=user.id,
+        data={},
+        save_history=False,
+        notify_user_ids=notify_user_ids
+    )
     db.delete(board)
     db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)

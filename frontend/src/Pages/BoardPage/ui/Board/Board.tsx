@@ -83,7 +83,6 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
 
     const pointerSensor = useSensor(PointerSensor, {activationConstraint: {distance: 6}})
     const touchSensor = useSensor(TouchSensor, {activationConstraint: {delay: 200, tolerance: 5}})
-    // у наблюдателя датчиков нет вообще
     const sensors = useSensors(...(canEdit ? [pointerSensor, touchSensor] : []))
 
     if (isLoading) {
@@ -292,7 +291,7 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <button type="button" className="board__add-trigger" onClick={() => setIsAddingColumn(true)}>+ Добавить колонку</button>
+                                    <button type='button' className="board__add-trigger" onClick={() => setIsAddingColumn(true)}>+ Добавить колонку</button>
                                 )}
                             </div>
                         )}
@@ -320,6 +319,7 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
                 <EditCardModal
                     key={editingCard.id}
                     isOpen
+                    board_id={boardId}
                     card={editingCard}
                     members={members}
                     labels={content.labels}
