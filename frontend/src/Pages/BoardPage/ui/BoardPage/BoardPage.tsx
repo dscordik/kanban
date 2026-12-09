@@ -3,7 +3,7 @@ import {useState} from "react";
 import "./BoardPage.css";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import {useAuth} from "../../../../Entities/session";
-import {useBoardRole} from "../../../../Entities/board";
+import {useBoardContent, useBoardRole} from "../../../../Entities/board";
 import {Spinner} from "../../../../Shared/ui/Spinner/Spinner.tsx";
 import { BOARDS_PATH } from "../../../../Shared/config/routes.ts";
 import {getErrorMessage} from "../../../../Shared/lib/get-error-message.ts";
@@ -14,6 +14,9 @@ import {RenameBoardModal} from "../../../../Features/rename-board";
 import {DeleteBoardModal} from "../../../../Features/delete-board";
 import {MembersDialog} from "../../../../Features/manage-members";
 import {useBoardWebsocket} from "../../../../Shared/lib/ws-manager.ts";
+import {useBoardFilters} from "../../model/use-board-filters.ts";
+import {BoardFiltersComponent} from "../BoardFilters/BoardFilters.tsx";
+import {useBoardMembers} from "../../../../Entities/board-member";
 
 export const BoardPage: React.FC = () => {
     const {boardId} = useParams<{boardId:string}>()
@@ -22,7 +25,9 @@ export const BoardPage: React.FC = () => {
     const {user} = useAuth();
     const {board, isOwner, canEdit, isLoading, isNotFound, error} = useBoardRole(id);
     const {status, kicked} = useBoardWebsocket(id ? Number(id) : null, user?.id)
-
+    const {filters, setFilters, resetFilters, isActive} = useBoardFilters()
+    const {data:boardContent} = useBoardContent(id)
+    const {data:membersData} = useBoardMembers(id)
 
     const [isRenameOpen, setIsRenameOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -77,7 +82,9 @@ export const BoardPage: React.FC = () => {
 
             {board.description && <p className="board-page__description">{board.description}</p>}
 
-            <Board boardId={board.id} canEdit={canEdit}/>
+            <BoardFiltersComponent filters={filters} members={membersData || []} labels={boardContent?.labels || []} onChange={setFilters} onReset={resetFilters} isActive={isActive}/>
+
+            {user && <Board boardId={board.id} canEdit={canEdit} filters={filters} myUserId={user.id} onResetFilters={resetFilters}/>}
 
             {isOwner && (
                 <>

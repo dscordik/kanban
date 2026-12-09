@@ -14,7 +14,7 @@ import {
     useCreateColumn,
     useDeleteCard,
     useUpdateCard,
-    type ColumnWithCards
+    type ColumnWithCards, type BoardFilters, isFiltersActive, matchCard
 } from "../../../../Entities/board";
 import {
     closestCorners,
@@ -35,14 +35,20 @@ import {useMoveCard} from "../../../../Entities/board/model/use-move-card.ts";
 import {useMoveColumn} from "../../../../Entities/board/model/use-move-column.ts";
 import {CardContent} from "../CardItem/CardItem.tsx";
 import {setBoardDragging} from "../../../../Shared/lib/ws-manager.ts";
+import {getTodayString} from "../../../../Shared/lib/due-date.ts";
+import {useSearchParams} from "react-router-dom";
 
 interface BoardProps {
     boardId: number
     canEdit: boolean
+    filters:BoardFilters
+    myUserId:number
+    onResetFilters?:() => void
 }
 
-const findColumnByCard = (columns: ColumnWithCards[], cardId: number) =>
-    columns.find((column) => column.cards.some((card) => card.id === cardId))
+const findColumnByCard = (columns: ColumnWithCards[], cardId: number) => {
+    return columns.find((column) => column.cards.some((card) => card.id === cardId))
+}
 
 const findTargetColumn = (columns: ColumnWithCards[], overId: string) => {
     const over = parseDndId(overId)
@@ -61,14 +67,17 @@ const collisionDetection: CollisionDetection = (args) => {
     })
 }
 
-export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
+export const Board: React.FC<BoardProps> = ({boardId, canEdit, filters, myUserId, onResetFilters}) => {
     const {data: content, isLoading, isError, error} = useBoardContent(boardId)
     const {data: members = []} = useBoardMembers(boardId)
     const createColumn = useCreateColumn(boardId)
     const updateCard = useUpdateCard(boardId)
     const deleteCard = useDeleteCard(boardId)
+    const today = getTodayString()
+    const isActive = isFiltersActive(filters)
 
-    const [editingCardId, setEditingCardId] = useState<number | null>(null)
+    const [searchParams, setSearchParams] = useSearchParams()
+    const editingCardId = Number(searchParams.get('card')) || null
     const [isAddingColumn, setIsAddingColumn] = useState(false)
     const [newColumnTitle, setNewColumnTitle] = useState('')
 
@@ -118,16 +127,33 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
         })
     }
 
+    const filteredColumns = content.columns.map((column) => {
+        const visibleCards = isActive ? column.cards.filter((card) => matchCard(card, filters, myUserId, today)) : column.cards
+        return {...column, visibleCards, totalCount:column.cards.length}
+    })
+
+    const openCard = (cardId:number)=> {
+        setSearchParams((e) => {
+            const next = new URLSearchParams(e)
+            next.set('card', String(cardId))
+            return next
+        }, {replace:true})
+    }
+
+    const closeCardModal = () => {
+        setSearchParams((e) => {
+            const next = new URLSearchParams(e)
+            next.delete('card')
+            return next
+        }, {replace:true})
+        updateCard.reset()
+        deleteCard.reset()
+    }
+
     const cancelColumn = () => {
         setNewColumnTitle('')
         setIsAddingColumn(false)
         createColumn.reset()
-    }
-
-    const closeCardModal = () => {
-        setEditingCardId(null)
-        updateCard.reset()
-        deleteCard.reset()
     }
 
     const finishDrag = () => {
@@ -258,19 +284,28 @@ export const Board: React.FC<BoardProps> = ({boardId, canEdit}) => {
                     </div>
                 )}
 
+                {isActive && filteredColumns.every((column) => column.visibleCards.length === 0) && (
+                    <div>
+                        <p>Ничего не найдено</p>
+                        <Button variant='secondary' onClick={() => onResetFilters?.()}>Сбросить фильтры</Button>
+                    </div>
+                )}
+
                 {(columns.length > 0 || canEdit) && (
                     <div className="board__columns">
-                        <SortableContext strategy={horizontalListSortingStrategy} items={columns.map((item) => getColumnDndId(item.id))}>
-                            {columns.map((column) => (
+                        <SortableContext strategy={horizontalListSortingStrategy} items={filteredColumns.map((item) => getColumnDndId(item.id))}>
+                            {filteredColumns.map((column) => (
                                 <BoardColumn
                                     key={column.id}
                                     column={column}
+                                    visibleCards={column.visibleCards}
+                                    totalCount={column.totalCount}
                                     boardId={boardId}
                                     canEdit={canEdit}
                                     members={members}
                                     isDropTarget={overColumnId === column.id}
                                     wasJustDragged={() => justDraggedRef.current}
-                                    onOpenCard={setEditingCardId}
+                                    onOpenCard={openCard}
                                 />
                             ))}
                         </SortableContext>

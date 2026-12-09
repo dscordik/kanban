@@ -314,3 +314,21 @@ class ActivityOut(BaseModel):
 class ActivityList(BaseModel):
     items:list[ActivityOut]
     has_more:bool
+
+class MyCardBoard(BaseModel):
+    id:int
+    title:str
+
+class MyCardColumn(BaseModel):
+    id:int
+    title:str
+
+class MyCardOut(BaseModel):
+    id:int
+    title:str
+    due_date:date | None
+    board:MyCardBoard
+    column:MyCardColumn
+
+class MyCardList(BaseModel):
+    items:list[MyCardOut]

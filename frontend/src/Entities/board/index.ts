@@ -11,3 +11,4 @@ export {useBoardContent} from "./model/use-board-content"
 export {getBoard, createBoard, deleteBoard, getBoards, updateBoard} from "./api/board-api"
 export {getBoardContent, createCard, createColumn, deleteCard, deleteColumn, renameColumn, updateCard, moveCard, moveColumn} from "./api/board-content"
 export {getNeighbors, moveCardInContent, moveColumnInContent} from "./lib/move";
+export {parseFilters, EMPTY_FILTERS, type BoardFilters, writeFilters, type DueFilter, isFiltersActive, matchCard, getEndOfWeek} from "./lib/filters.ts";

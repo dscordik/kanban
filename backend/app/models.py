@@ -72,7 +72,10 @@ class Card(Base):
     labels: Mapped[list['Label']] = relationship('Label', secondary='card_labels', back_populates='cards')
     comments: Mapped[list['Comment']] = relationship('Comment', cascade='all, delete-orphan', back_populates='card')
 
-    __table_args__ = (Index('ix_cards_column_position', 'column_id', 'position'),)
+    __table_args__ = (
+        Index('ix_cards_column_position', 'column_id', 'position'),
+        Index('ix_cards_assignee_due', 'assignee_id', 'due_date'),  # ← новый
+    )
 
 class Label(Base):
     __tablename__ = 'labels'

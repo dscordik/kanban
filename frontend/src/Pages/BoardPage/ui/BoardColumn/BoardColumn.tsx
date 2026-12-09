@@ -1,7 +1,13 @@
 import * as React from "react";
 import {useEffect, useRef, useState} from "react";
 import "./BoardColumn.css";
-import {useCreateCard, useDeleteColumn, useRenameColumn, type ColumnWithCards } from "../../../../Entities/board";
+import {
+    useCreateCard,
+    useDeleteColumn,
+    useRenameColumn,
+    type ColumnWithCards,
+    type Card
+} from "../../../../Entities/board";
 import type { Member } from "../../../../Entities/board-member";
 import {Input} from "../../../../Shared/ui/Input/Input.tsx";
 import {Button} from "../../../../Shared/ui/Button/Button.tsx";
@@ -21,9 +27,11 @@ interface BoardColumnProps {
     isDropTarget: boolean
     onOpenCard: (cardId: number) => void
     wasJustDragged: () => boolean
+    visibleCards:Card[]
+    totalCount:number
 }
 
-export const BoardColumn: React.FC<BoardColumnProps> = ({column, boardId, canEdit, members, isDropTarget, onOpenCard, wasJustDragged}) => {
+export const BoardColumn: React.FC<BoardColumnProps> = ({column, boardId, canEdit, members, isDropTarget, onOpenCard, wasJustDragged, visibleCards, totalCount}) => {
     const renameColumn = useRenameColumn(boardId)
     const createCard = useCreateCard(boardId)
     const deleteColumn = useDeleteColumn(boardId)
@@ -132,7 +140,7 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({column, boardId, canEdi
                 ) : (
                     <>
                         <h3 className="board-column__title">{column.title}</h3>
-                        <span className="board-column__count">{column.cards.length}</span>
+                        <span className="board-column__count">{visibleCards.length !== totalCount ? `${visibleCards.length} из ${totalCount}` : totalCount}</span>
                         {canEdit && (
                             <div className="board-column__menu" ref={menuRef} onPointerDown={(e) => e.stopPropagation()}>
                                 <button type="button" className="board-column__menu-btn" aria-label="Меню колонки" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((open) => !open)}>⋯</button>
@@ -155,9 +163,9 @@ export const BoardColumn: React.FC<BoardColumnProps> = ({column, boardId, canEdi
             )}
 
             <div ref={setDroppableRef} className={`board-column__cards${isDropTarget ? ' board-column__cards--over' : ''}`}>
-                {column.cards.length === 0 && <p className="board-column__empty">Нет карточек</p>}
-                <SortableContext items={column.cards.map((item) => getCardDndId(item.id))} strategy={verticalListSortingStrategy}>
-                    {column.cards.map((card) => (
+                {visibleCards.length === 0 && <p className="board-column__empty">{totalCount > 0 ? 'Нет подходящих карточек' : 'Нет карточек'}</p>}
+                <SortableContext items={visibleCards.map((item) => getCardDndId(item.id))} strategy={verticalListSortingStrategy}>
+                    {visibleCards.map((card) => (
                         <CardItem key={card.id} card={card} members={members} disabled={!canEdit} wasJustDragged={wasJustDragged} onClick={() => onOpenCard(card.id)}/>
                     ))}
                 </SortableContext>
