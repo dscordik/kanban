@@ -3,14 +3,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { boardKeys, getBoards } from "../../../Entities/board";
-import { getBoardPath } from "../../../Shared/config/routes";
+import {getBoardPath} from "../../../Shared/config/routes";
 import { getErrorMessage } from "../../../Shared/lib/get-error-message";
 import { pluralize } from "../../../Shared/lib/pluralize";
 import { Spinner } from "../../../Shared/ui/Spinner/Spinner";
 import { Button } from "../../../Shared/ui/Button/Button";
 import { RoleBadge } from "../../../Shared/ui/RoleBadge/RoleBadge";
 import "./BoardsPage.css";
-import {CreateBoardModal} from "../../../Features/create-board/ui/CreateBoardModal/CreateBoardModal.tsx";
+import {CreateBoardModal} from "../../../Features/create-board";
 
 export const BoardsPage: React.FC = () => {
     const { data, isLoading, isError, error } = useQuery({

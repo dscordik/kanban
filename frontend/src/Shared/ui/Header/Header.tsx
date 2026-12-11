@@ -1,6 +1,6 @@
 import * as React from "react";
 import {Link, NavLink, useNavigate} from "react-router-dom";
-import {BOARDS_PATH, LOGIN_PATH, REGISTER_PATH} from "../../config/routes";
+import {BOARDS_PATH, LOGIN_PATH, MY_CARDS, REGISTER_PATH} from "../../config/routes";
 import "./Header.css";
 import {Button} from "../Button/Button";
 import {useAuth} from "../../../Entities/session";
@@ -28,6 +28,7 @@ export const Header: React.FC = () => {
                     {user ? (
                         <>
                             <NavLink className={getLinkClass} to={BOARDS_PATH}>Мои доски</NavLink>
+                            <NavLink className={getLinkClass} to={MY_CARDS}>Мои задачи</NavLink>
                             <span className="site-nav__user">{user.first_name || user.email}</span>
                             <Button className="site-nav__logout" variant="secondary" size="sm" onClick={handleLogout}>Выйти</Button>
                         </>
