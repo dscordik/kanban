@@ -15,9 +15,10 @@ class Settings(BaseSettings):
     @field_validator('DATABASE_URL')
     @classmethod
     def fix_postgres_scheme(cls, value: str) -> str:
-        # Railway отдаёт postgres://, а SQLAlchemy 2 понимает только postgresql://
         if value.startswith('postgres://'):
-            return 'postgresql://' + value[len('postgres://'):]
+            value = 'postgresql://' + value[len('postgres://'):]
+        if value.startswith('postgresql://'):
+            value = 'postgresql+psycopg2://' + value[len('postgresql://'):]
         return value
 
 settings = Settings()
