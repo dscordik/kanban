@@ -18,6 +18,12 @@ interface BoardFiltersProps {
 
 export const BoardFiltersComponent: React.FC<BoardFiltersProps> = ({filters, members, labels, onChange, onReset, isActive}) => {
     const [searchText, setSearchText] = useState(filters.q)
+    const [prevQ, setPrevQ] = useState(filters.q)
+
+    if (filters.q !== prevQ) {
+        setPrevQ(filters.q)
+        setSearchText(filters.q)
+    }
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -27,10 +33,6 @@ export const BoardFiltersComponent: React.FC<BoardFiltersProps> = ({filters, mem
         }, 250)
         return () => clearTimeout(timer)
     }, [searchText, filters.q, onChange]);
-
-    useEffect(() => {
-        setSearchText(filters.q)
-    }, [filters.q]);
 
     return (
         <div className="board-filters">
