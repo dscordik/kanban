@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
+from app.config import settings
 from app.routes.users import router as users_router
 from app.routes.auth import router as auth_router
 from app.routes.boards import router as boards_router
@@ -16,7 +17,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=['http://localhost:5173'],
+    allow_origins=[origin.strip() for origin in settings.CORS_ORIGINS.split(',') if origin.strip()],
     allow_credentials=True,
     allow_methods=['*'],
     allow_headers=['*'],

@@ -1,8 +1,10 @@
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy.pool import StaticPool  # <-- ДОБАВИТЬ ЭТО
+from sqlalchemy.pool import StaticPool
 
 from app.main import app
 from app.database import Base
@@ -107,3 +109,57 @@ def client(db_session: Session, test_user: User):
         yield c
 
     app.dependency_overrides.clear()
+
+
+# ---------- хелперы для тестов с несколькими пользователями ----------
+
+@pytest.fixture
+def make_user(db_session: Session):
+    def _make(email: str, first_name: str | None = None) -> User:
+        user = User(email=email, hashed_password="fake_hash", first_name=first_name)
+        db_session.add(user)
+        db_session.commit()
+        db_session.refresh(user)
+        return user
+
+    return _make
+
+
+@pytest.fixture
+def login_as():
+    """Дальше запросы клиента идут от имени этого пользователя."""
+
+    def _login(user: User) -> None:
+        app.dependency_overrides[get_current_user] = lambda: user
+
+    return _login
+
+
+@pytest.fixture
+def team(db_session: Session, make_user):
+    """Доска с владельцем, редактором, наблюдателем, двумя колонками и карточкой.
+    stranger в доске не состоит."""
+    owner = make_user("owner@t.dev", "Owner")
+    editor = make_user("editor@t.dev", "Editor")
+    viewer = make_user("viewer@t.dev", "Viewer")
+    stranger = make_user("stranger@t.dev", "Stranger")
+
+    board = Board(title="Team board")
+    db_session.add(board)
+    db_session.flush()
+    db_session.add_all([
+        BoardMember(board_id=board.id, user_id=owner.id, role="owner"),
+        BoardMember(board_id=board.id, user_id=editor.id, role="editor"),
+        BoardMember(board_id=board.id, user_id=viewer.id, role="viewer"),
+    ])
+    col1 = Column(board_id=board.id, title="К1", position=1000)
+    col2 = Column(board_id=board.id, title="К2", position=2000)
+    db_session.add_all([col1, col2])
+    db_session.flush()
+    card = Card(column_id=col1.id, board_id=board.id, title="Задача", position=1000, created_by=owner.id)
+    db_session.add(card)
+    db_session.commit()
+    return SimpleNamespace(
+        owner=owner, editor=editor, viewer=viewer, stranger=stranger,
+        board=board, col1=col1, col2=col2, card=card,
+    )

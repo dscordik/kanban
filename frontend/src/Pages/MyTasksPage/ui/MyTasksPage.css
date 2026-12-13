@@ -1,0 +1,145 @@
+.my-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.my-tasks__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 32px;
+    color: var(--color-heading);
+}
+
+.my-tasks__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.my-tasks__section-header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+}
+
+.my-tasks__section-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    color: var(--color-heading);
+}
+
+.my-tasks__count {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.my-tasks__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.my-tasks__empty {
+    padding: var(--space-xl) var(--space-md);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.6);
+    font-size: 16px;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.my-tasks__error {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+.my-card {
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.my-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.my-card--overdue {
+    border-left-color: var(--color-danger);
+    background: var(--color-danger-bg);
+}
+
+.my-card__link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "title due"
+        "place due";
+    column-gap: var(--space-md);
+    row-gap: 2px;
+    align-items: center;
+    padding: 14px 16px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.my-card__link:focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+}
+
+.my-card__title {
+    grid-area: title;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-heading);
+}
+
+.my-card__place {
+    grid-area: place;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.my-card__due {
+    grid-area: due;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-primary-hover);
+    white-space: nowrap;
+}
+
+.my-card__due--overdue {
+    background: var(--color-danger);
+    color: var(--color-on-primary);
+}
+
+@media (max-width: 560px) {
+    .my-card__link {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "title"
+            "place"
+            "due";
+    }
+
+    .my-card__due {
+        justify-self: start;
+        margin-top: var(--space-xs);
+    }
+}

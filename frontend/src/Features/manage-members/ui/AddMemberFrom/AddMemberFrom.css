@@ -37,6 +37,10 @@
     justify-content: flex-end;
 }
 
+.add-member-form__select {
+    width: 100%;
+}
+
 @media (max-width: 520px) {
     .add-member-form__fields { grid-template-columns: 1fr; }
 }
