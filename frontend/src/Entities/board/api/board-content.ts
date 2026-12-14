@@ -1,4 +1,4 @@
-import type {BoardContent, Card, Column} from "../model/types.ts";
+import type {BoardContent, Card, Column, Label} from "../model/types.ts";
 import {api} from "../../../Shared/api/base.ts";
 
 export const getBoardContent = async(boardId:number):Promise<BoardContent> => {
@@ -41,5 +41,10 @@ export const moveCard = async(cardId:number, payload:{column_id:number, after_id
 
 export const moveColumn = async(columnId:number, payload:{after_id:number | null, before_id:number | null}):Promise<Column> => {
     const res = await api.post<Column>(`/columns/${columnId}/move`, payload)
+    return res.data
+}
+
+export const createLabel = async(boardId:number, data:{name:string, color:string}):Promise<Label> => {
+    const res = await api.post<Label>(`/boards/${boardId}/labels`, data)
     return res.data
 }

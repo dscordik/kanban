@@ -1,1 +1,1 @@
-export {EditCardModal} from "./ui/EditCardModal";
+export {EditCardModal} from "./ui/EditCardModal/EditCardModal.tsx";

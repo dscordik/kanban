@@ -1,17 +1,18 @@
 import * as React from "react";
 import {useState} from "react";
-import type {Card, Label} from "../../../Entities/board";
-import type {Member} from "../../../Entities/board-member";
-import {getErrorMessage} from "../../../Shared/lib/get-error-message";
-import {Button} from "../../../Shared/ui/Button/Button";
-import {Input} from "../../../Shared/ui/Input/Input";
-import {LabelChip} from "../../../Shared/ui/LabelChip/LabelChip";
-import {Modal} from "../../../Shared/ui/Modal/Modal";
-import {Select} from "../../../Shared/ui/Select/Select";
+import type {Card, Label} from "../../../../Entities/board";
+import type {Member} from "../../../../Entities/board-member";
+import {getErrorMessage} from "../../../../Shared/lib/get-error-message.ts";
+import {Button} from "../../../../Shared/ui/Button/Button.tsx";
+import {Input} from "../../../../Shared/ui/Input/Input.tsx";
+import {LabelChip} from "../../../../Shared/ui/LabelChip/LabelChip.tsx";
+import {Modal} from "../../../../Shared/ui/Modal/Modal.tsx";
+import {Select} from "../../../../Shared/ui/Select/Select.tsx";
 import "./EditCardModal.css";
-import type {CardUpdate} from "../../../Entities/board/model/types.ts";
-import {CommentList} from "../../comments/ui/CommentList.tsx";
-import {ActivityFeed} from "../../activity-feed/ui/ActivityFeed.tsx";
+import type {CardUpdate} from "../../../../Entities/board/model/types.ts";
+import {CommentList} from "../../../comments/ui/CommentList.tsx";
+import {ActivityFeed} from "../../../activity-feed/ui/ActivityFeed.tsx";
+import {CreateLabelForm} from "../CreateLabelForm/CreateLabelForm.tsx";
 
 interface EditCardModalProps {
     isOpen: boolean
@@ -158,6 +159,12 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({isOpen, card, membe
                             ))
                         )}
                     </div>
+                    {canEdit && (
+                        <CreateLabelForm
+                            boardId={board_id}
+                            onCreated={(label) => setLabelIds((current) => [...current, label.id])}
+                        />
+                    )}
                 </div>
 
                 {error && <div className="edit-card__error">{getErrorMessage(error)}</div>}

@@ -12,3 +12,4 @@ export {getBoard, createBoard, deleteBoard, getBoards, updateBoard} from "./api/
 export {getBoardContent, createCard, createColumn, deleteCard, deleteColumn, renameColumn, updateCard, moveCard, moveColumn} from "./api/board-content"
 export {getNeighbors, moveCardInContent, moveColumnInContent} from "./lib/move";
 export {parseFilters, EMPTY_FILTERS, type BoardFilters, writeFilters, type DueFilter, isFiltersActive, matchCard, getEndOfWeek} from "./lib/filters.ts";
+export {useCreateLabel} from "./model/use-create-label"
