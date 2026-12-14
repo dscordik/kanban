@@ -35,7 +35,7 @@ def seed(db) -> None:
         .first()
     )
     if exists:
-        db.commit()  # пользователи могли быть созданы только что
+        db.commit()
         print('Demo board exists, seed skipped')
         return
 
@@ -66,7 +66,6 @@ def seed(db) -> None:
     today = date.today()
     end_of_week = today + timedelta(days=6 - today.weekday())  # воскресенье
 
-    # (колонка, название, описание, исполнитель, срок, метки)
     plan = [
         ('К выполнению', 'Починить вход через Safari', 'Не сохраняется токен после логина', owner, today - timedelta(days=3), ['Баг']),
         ('К выполнению', 'Сделать страницу «О проекте»', None, None, None, ['Фича']),
@@ -76,7 +75,7 @@ def seed(db) -> None:
         ('В работе', 'Экспорт доски в CSV', None, None, today + timedelta(days=14), ['Фича']),
         ('На проверке', 'Уведомления в реальном времени', None, editor, None, ['Фича']),
         ('На проверке', 'Исправить сдвиг даты в карточке', None, owner, None, ['Баг']),
-        ('Готово', 'Авторизация и роли', None, owner, None, []),
+        ('Готово', 'Авторизация и роли', None, owner, None, ['ААААА']),
         ('Готово', 'Перетаскивание карточек', None, editor, None, ['Фича']),
     ]
     cards = {}
@@ -96,7 +95,6 @@ def seed(db) -> None:
         record_event(db=db, board_id=board.id, actor_id=owner.id, event_type='card.created', card_id=card.id,
                      data={'card_title': title, 'column_title': column_title})
 
-    # пара перемещений для ленты истории
     for title, from_title, to_title in [
         ('Тёмная тема', 'К выполнению', 'В работе'),
         ('Авторизация и роли', 'В работе', 'Готово'),
